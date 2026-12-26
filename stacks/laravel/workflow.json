@@ -1,0 +1,12 @@
+{
+  "stack": "laravel",
+  "build_cmd": "composer validate --no-check-publish --no-check-all --quiet && find app routes database -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null",
+  "test_cmd": "php artisan test",
+  "source_exts": [".php", "composer.json", "composer.lock"],
+  "source_dirs": ["app", "routes", "database", "config"],
+  "test_dir": "tests",
+  "fingerprint_files": ["composer.json", "composer.lock", "phpunit.xml", "phpunit.xml.dist"],
+  "ac_marker_regex": "@group\\s+(AC-\\d+)\\b",
+  "skip_regex": "markTestSkipped|\\bSkip\\s*=|->skip\\s*\\(",
+  "ignore_dirs": ["vendor", "node_modules", ".git"]
+}

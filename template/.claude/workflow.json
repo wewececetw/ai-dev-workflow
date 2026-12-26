@@ -1,0 +1,12 @@
+{
+  "stack": "dotnet",
+  "build_cmd": "dotnet build --nologo --verbosity quiet",
+  "test_cmd": "dotnet test --nologo --verbosity quiet",
+  "source_exts": [".cs", ".csproj", ".sln", ".slnx", ".props", ".targets", ".fs", ".fsproj"],
+  "source_dirs": ["src"],
+  "test_dir": "tests",
+  "fingerprint_files": ["*.sln", "*.slnx", "*.props", "*.targets", "global.json", "*compose*.y*ml", "Dockerfile*"],
+  "ac_marker_regex": "Trait\\(\\s*\"AC\"\\s*,\\s*\"(AC-\\d+)\"",
+  "skip_regex": "\\bSkip\\s*=",
+  "ignore_dirs": ["bin", "obj", "TestResults", "node_modules", ".git"]
+}

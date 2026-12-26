@@ -1,0 +1,33 @@
+{
+  "stack": "python",
+  "build_cmd": "python3 -m compileall -q .",
+  "test_cmd": "python3 -m pytest -q",
+  "source_exts": [
+    ".py",
+    "pyproject.toml",
+    "requirements.txt",
+    "setup.cfg"
+  ],
+  "source_dirs": [
+    "src",
+    "app"
+  ],
+  "test_dir": "tests",
+  "fingerprint_files": [
+    "pyproject.toml",
+    "requirements*.txt",
+    "setup.cfg",
+    "pytest.ini",
+    "tox.ini"
+  ],
+  "ac_marker_regex": "pytest\\.mark\\.(AC[-_]\\d+)\\b",
+  "skip_regex": "@pytest\\.mark\\.skip|pytest\\.skip\\s*\\(",
+  "ignore_dirs": [
+    "__pycache__",
+    ".pytest_cache",
+    ".venv",
+    "venv",
+    "node_modules",
+    ".git"
+  ]
+}
