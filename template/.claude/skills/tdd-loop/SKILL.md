@@ -45,8 +45,8 @@ description: 五階段小步循環：理解需求 → 確認測試 → 實作 �
 ## 5. 驗收交付
 - **功能驗收**（一個功能的任務都做完、要勾選 spec「人已核對」時）：先讀 [acceptance.md](acceptance.md) 並照順序跑完：測試 → `spec-reviewer` 實測 → demo（貼出結果，並把程式開著交給使用者親手操作一次）→ 使用者過關。小功能不需要時可不勾選。
 - 功能驗收過關後，更新 `docs/business-rules.md`。
-- 使用者同意後才 commit（檢查項目見 `git-commit-hygiene`）；團隊／公司開發時在功能分支作業並起草 PR 說明，個人專案可維持在目前分支 commit。
 - 移除測試鎖：用單獨一個指令 `rm -f .claude/TEST_LOCK`。
+- 使用者同意後才 commit（檢查項目見 `git-commit-hygiene`）；團隊／公司開發時在功能分支作業並起草 PR 說明，個人專案可維持在目前分支 commit。
 - 用 `handoff-clear` 更新 `PROGRESS.md`，每完成 1～2 個任務建議 `/clear`。
 
 ## Anti-cheat（禁止的做法）
