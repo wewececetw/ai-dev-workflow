@@ -116,7 +116,7 @@ def test_code():
             pass
     code = "\n".join(chunks)
     code = re.sub(r"/\*.*?\*/", "", code, flags=re.S)
-    return re.sub(r"^\s*(//|#(?!!)).*?$", "", code, flags=re.M)
+    return re.sub(r"^\s*(//|#(?![!\[])).*?$", "", code, flags=re.M)
 
 
 def missing_ac(name):

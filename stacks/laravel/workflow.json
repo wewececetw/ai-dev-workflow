@@ -6,7 +6,7 @@
   "source_dirs": ["app", "routes", "database", "config"],
   "test_dir": "tests",
   "fingerprint_files": ["composer.json", "composer.lock", "phpunit.xml", "phpunit.xml.dist"],
-  "ac_marker_regex": "@group\\s+(AC-\\d+)\\b",
+  "ac_marker_regex": "(?:@group|#\\[Group\\()\\s*['\\\"]?(AC-\\d+)\\b",
   "skip_regex": "markTestSkipped|\\bSkip\\s*=|->skip\\s*\\(",
   "ignore_dirs": ["vendor", "node_modules", ".git"]
 }
