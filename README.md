@@ -10,7 +10,7 @@ A guardrail template for AI-assisted development with Claude Code: one five-stag
 
 1. **理解需求**：先讀現有程式與 `docs/business-rules.md`；只問會影響做法的問題，未確定的規則在 `spec.md` 標成「待釐清」；確認目標與修改範圍。維護案模式（`maintenance_mode: true`）的範圍筆記 `.claude/maintenance-scope.md` 在這一步寫好並確認。有畫面的專案盡早做出一條從頭到尾能跑的最小版本。
 2. **確認測試**：新功能與修 bug 先寫會失敗的測試（紅燈）；重構、舊程式補測試與單純升套件版本先確認既有測試通過。用白話列出每個測試在檢查什麼（情境、輸入、預期數字），人確認後才實作。
-3. **實作**：建立測試鎖 `.claude/TEST_LOCK`，只改範圍內的檔案，用簡單、直接、好維護的寫法完成規格；維護案模式照原本的模組分工與寫法。
+3. **實作**：建立測試鎖 `.claude/TEST_LOCK`，只改範圍內的檔案，用簡單、直接、好維護的寫法完成規格；維護案模式照原本的模組分工與寫法。有改到畫面時，測試通過後用瀏覽器預覽檢查畫面、console 錯誤與 API 請求。
 4. **審查**：用 `review-diff` 只看決定行為的核心幾行，不要求逐行讀完 diff；需要獨立審查時派 `spec-reviewer` 檢查正確性、可讀性與資安。問題分「一定要修」和「可以先不管」，後者記到 `PROGRESS.md`，不自動變成新的 AC。
 5. **驗收交付**：需要完整驗收時過三關（測試全綠 → `spec-reviewer` 實測 → 把真正的程式開著交給使用者親手操作 demo 並選「過關」）；過關後更新 `docs/business-rules.md`；人同意後 commit（團隊／公司開發在功能分支作業並起草 PR 說明，個人專案可維持在目前分支）；每 1～2 個任務更新 `PROGRESS.md` 後 `/clear`。
 
@@ -47,7 +47,7 @@ Hooks 不寫死語言，所有指令與路徑都讀專案的 `.claude/workflow.j
 | `style_cmd` | 維護案模式改完原始碼後執行的格式檢查或 lint（只檢查不改檔） |
 
 內建預設：[`stacks/dotnet`](stacks/dotnet/workflow.json)、[`stacks/laravel`](stacks/laravel/workflow.json)、[`stacks/python`](stacks/python/workflow.json)。
-Laravel 專案若含前端（例如 Vue），把 `resources` 加進 `source_dirs`、把 `.vue`/`.js`/`.ts`/`.css` 加進 `source_exts`，視需要把前端建置併入 `build_cmd`。
+Laravel 專案若含前端（例如 Vue），把 `resources` 加進 `source_dirs`、把 `.vue`/`.js`/`.ts`/`.css` 加進 `source_exts`，視需要把前端建置併入 `build_cmd`，並在 `.claude/launch.json` 設定同時啟動 Laravel 與前端的開發伺服器，port 填 Laravel 的頁面 port。
 
 ## 工作情境
 
@@ -87,7 +87,7 @@ cd ai-dev-workflow
 ```
 1. 理解需求：讀現有程式與 business-rules.md → 問會影響做法的問題（未決標「待釐清」）→ 確認目標與範圍
 2. 確認測試：寫測試（新功能／修 bug 先紅燈並建 RED_PHASE；重構／升套件確認綠燈）→ 白話列出檢查內容 → 人確認
-3. 實作：建 TEST_LOCK、刪 RED_PHASE → 只改範圍內檔案，用簡單直接的寫法讓測試全綠
+3. 實作：建 TEST_LOCK、刪 RED_PHASE → 只改範圍內檔案，用簡單直接的寫法讓測試全綠 → 有改到畫面時瀏覽器預覽
 4. 審查：review-diff 只看核心幾行（必要時派 spec-reviewer，分「一定要修」／「可以先不管」）
 5. 驗收交付：需要時跑三關驗收與親手操作 demo → 更新 business-rules.md → 刪 TEST_LOCK → 人同意後 commit → 更新 PROGRESS.md（每 1～2 任務 /clear）
 ```
