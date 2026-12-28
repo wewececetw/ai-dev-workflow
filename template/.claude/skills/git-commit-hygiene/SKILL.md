@@ -7,7 +7,7 @@ description: commit 前的檢查：依功能拆分、掃描機密與個資、撰
 
 ## 原則
 - 一個 commit 只做一件事，依功能拆分；不把無關的修改混在一起。
-- commit 前先讓人看過 diff（可用 `review-diff`），人同意後才 commit。
+- commit 前用 `review-diff` 指出核心邏輯那幾行給人看，不必逐行讀完 diff；人同意後才 commit。
 - 測試鎖 `.claude/TEST_LOCK` 還在時不能 commit；先經使用者確認，用單獨一個指令移除。
 
 ## 機密與隱私

@@ -1,8 +1,25 @@
 # ai-dev-workflow
 
-一套給 **Claude Code** 用的 AI 協作開發護欄範本：用規格、測試、Hooks 與獨立審查，把 AI 的產出變成可以被驗證的結果，而不是靠感覺判斷「應該可以」。
+一套給 **Claude Code** 用的 AI 協作開發護欄範本：每一步由人決定要做什麼、測試要檢查什麼，做完只看核心邏輯並確認自己講得出為什麼這樣寫。安全護欄（擋危險指令與機密外洩、測試鎖、驗收關卡）負責把 AI 的產出變成可以被驗證的結果，而不是靠感覺判斷「應該可以」。
 
-A guardrail template for AI-assisted development with Claude Code: six layers (Layer 0–5) that make AI output verifiable through specs, tests, hooks, and an independent read-only reviewer.
+A guardrail template for AI-assisted development with Claude Code: six layers (Layer 0–5). The default flow keeps the human deciding each step, confirming in plain language what the tests check, and reviewing only the core logic, while specs, tests, hooks, and an independent read-only reviewer keep the output verifiable.
+
+## 預設流程：三步
+
+一次只做一個小功能、一個小步驟。
+
+1. **動手前先確認目標**：Claude 用白話說明這一步要做到什麼、為什麼需要，使用者確認後才開始。
+2. **寫完測試先用白話列出檢查內容**：Claude 先寫測試並確認紅燈，再用白話列出每個測試在檢查什麼（情境、輸入、預期結果，附具體數字），使用者確認後才開始實作。
+3. **做完只看核心那幾行**：Claude 指出決定行為的核心幾行，一次講一個檔案，用白話和具體數字說明為什麼這樣寫，再問一題，請使用者用自己的話講出原因。不要求逐行讀完 diff。
+
+規格與任務清單保持簡短。專案變大、出現反覆發生的問題時，再針對那個問題加規則。
+
+### 教學方式
+- 白話繁體中文，技術名詞保留英文。
+- 先解釋為什麼（解決什麼問題），再動手做。
+- 一次只講一個檔案，用具體數字舉例。
+- 一次只問一題，讓使用者用自己的話講原因。
+- 使用者說「直接給答案」「跳過」「繼續」時立刻照做，不再追問。Hooks 不會因為教學問題沒回答而擋住流程。
 
 ## 六層護欄（Layer 0–5）
 
@@ -11,9 +28,9 @@ A guardrail template for AI-assisted development with Claude Code: six layers (L
 | 0 | 全域安全基準 | `permissions.deny` 擋 `sudo`、`rm -rf`、`git push --force`、`git reset --hard`，禁止讀取 `.env*`、`~/.ssh/**`、`~/.aws/**`、`*.pem`、`*.key` 等；可再搭配 `/sandbox` | `~/.claude/settings.json`、`global/` |
 | 1 | 動手前 | `PreToolUse` Hook：擋機密檔與危險指令；實作期間用 `.claude/TEST_LOCK` 鎖住測試 | `.claude/hooks/pre-tool-guard.sh` |
 | 2 | 修改後 | `PostToolUse` Hook：改到原始碼自動執行 `build_cmd`，失敗立刻回饋 | `.claude/hooks/post-edit-build.sh` |
-| 3 | 收工與驗收 | `Stop` Hook：收工前自動執行 `test_cmd`，紅燈不准停；`PostToolUse` 驗收關卡：三關未過不准勾「人已核對」 | `.claude/hooks/stop-test-gate.sh`、`acceptance-gate.sh` |
-| 4 | 流程 | Skills：`tdd-loop`（紅燈 → 人核對 → 綠燈 → 改壞一行驗紅燈）、`review-diff`、`handoff-clear`、`git-commit-hygiene` | `.claude/skills/` |
-| 5 | 審查與上下文 | 唯讀 `spec-reviewer` subagent；精簡 `CLAUDE.md`、`PROGRESS.md`、`docs/specs/`、`docs/lessons/`；每 1～2 個任務 `/clear` | `.claude/agents/`、`docs/` |
+| 3 | 收工與驗收 | `Stop` Hook：收工前自動執行 `test_cmd`，紅燈不准停（Red 階段等使用者確認測試時除外）；`PostToolUse` 驗收關卡：三關未過不准勾「人已核對」 | `.claude/hooks/stop-test-gate.sh`、`acceptance-gate.sh` |
+| 4 | 流程 | Skills：`tdd-loop`（確認目標 → 紅燈 → 白話列出測試 → 人確認 → 綠燈 → 看核心邏輯）、`review-diff`、`handoff-clear`、`git-commit-hygiene` | `.claude/skills/` |
+| 5 | 審查與上下文 | 唯讀 `spec-reviewer` subagent；精簡 `CLAUDE.md`、`PROGRESS.md`、簡短的 `docs/specs/`、`docs/lessons/`；每 1～2 個任務 `/clear` | `.claude/agents/`、`docs/` |
 
 詳細說明見 [docs/LAYERS.md](docs/LAYERS.md)。
 
@@ -32,6 +49,8 @@ Hooks 不寫死任何語言。所有指令與路徑都讀專案裡的 `.claude/w
 | `skip_regex` | 偵測被 Skip 的測試 |
 
 內建預設：[`stacks/dotnet`](stacks/dotnet/workflow.json)、[`stacks/laravel`](stacks/laravel/workflow.json)、[`stacks/python`](stacks/python/workflow.json)。
+
+Laravel 專案若同時有前端（例如 Vue），把 `resources` 加進 `source_dirs`，把 `.vue`、`.js`、`.ts`、`.css` 加進 `source_exts`，並視需要把前端建置（例如 `npm run build`）併入 `build_cmd`。
 
 ## 快速開始
 
@@ -60,30 +79,33 @@ cd ai-dev-workflow
 # 或 --stack laravel、--stack python
 ```
 
-- 已存在的檔案**不會被覆蓋**，只會列出略過的項目。
-- 如果目標是 git repo，會把 `CLAUDE.local.md`、`.claude/TEST_LOCK`、`.claude/acceptance-state.json` 加進 `.git/info/exclude`。
+- 已存在的檔案**不會被覆蓋**，只會列出略過的項目。專案原本就有 `CLAUDE.md` 或 `AGENTS.md` 時，要自己把內容和範本合併，並拿掉與範本衝突的指示。
+- 如果目標是 git repo，會把 `CLAUDE.local.md`、`.claude/TEST_LOCK`、`.claude/RED_PHASE`、`.claude/acceptance-state.json` 加進 `.git/info/exclude`。
 - 想先看會建立什麼：加上 `--dry-run`。
 
 ### 3. 依專案調整
 
 1. 編輯 `CLAUDE.md`：填入專案名稱、技術棧與領域硬規則。
-2. 確認 `.claude/workflow.json` 的指令符合專案。
+2. 確認 `.claude/workflow.json` 的指令與路徑符合專案（含前端時見上方說明）。
 3. 需要教練式引導時，把 `CLAUDE.local.md.example` 複製成 `CLAUDE.local.md`。
-4. 把 `docs/specs/_template/` 複製成 `docs/specs/001-<功能>/`，先定案規格再開始寫程式。
+4. 要開始一個小功能時，把 `docs/specs/_template/` 複製成 `docs/specs/001-<功能>/`，寫一份簡短規格，並在動手前請使用者確認這一步要做到什麼。
 
 ## 一個任務的流程
 
 ```
-讀 spec / tasks
-  → Red：先寫測試，確認紅燈
-  → 人核對測試數字
+簡短 spec / tasks
+  → 第 1 步：用白話說明這一步要做到什麼、為什麼 → 使用者確認
+  → Red：先寫測試，確認紅燈（建立 .claude/RED_PHASE）
+  → 第 2 步：用白話列出每個測試在檢查什麼 → 使用者確認
   → Green：鎖住測試（TEST_LOCK），最少實作讓測試變綠
-  → 改壞一行，確認測試真的會紅
-  → review-diff 或 spec-reviewer 審查
-  → 人親手驗收
+  → （可選）改壞一行，確認測試真的會紅
+  → review-diff：只指出核心邏輯那幾行
+  → 第 3 步：一次講一個檔案的核心幾行，問一題，使用者用自己的話講原因
   → 人同意後 commit
   → 更新 PROGRESS.md，每 1～2 個任務 /clear
 ```
+
+使用者說「跳過」「繼續」時，直接進入下一步，不再追問。
 
 ## 目錄結構
 
@@ -119,6 +141,7 @@ ai-dev-workflow/
 - 目前以 Claude Code 的 hooks 格式為主；Cursor 等其他工具尚未提供對應版本。
 - Hooks 是輔助關卡，不是安全沙箱。真正的權限邊界仍以第 0 層與 Claude Code 本身的權限設定為準。
 - 驗收關卡依賴 Claude Code 的 hook 事件與欄位，升級 Claude Code 後建議重新確認一次。
+- `.claude/RED_PHASE` 只讓 Stop 關卡在等使用者確認測試時放行；它不會解除測試鎖，也不影響驗收關卡。
 
 ## License
 
