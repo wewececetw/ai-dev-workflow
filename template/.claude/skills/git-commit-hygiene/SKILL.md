@@ -10,6 +10,10 @@ description: commit 前的檢查：依功能拆分、掃描機密與個資、撰
 - commit 前用 `review-diff` 指出核心邏輯那幾行給人看，不必逐行讀完 diff；人同意後才 commit。
 - 測試鎖 `.claude/TEST_LOCK` 還在時不能 commit；先經使用者確認，用單獨一個指令移除。
 
+## 分支與 PR
+- 在功能分支上工作，照團隊既有慣例。細節見 `work-scenarios`。
+- 沒有使用者明確同意，不 push，也不送出 PR 或回覆 review 留言。
+
 ## 機密與隱私
 下列檔案或內容不要加入 stage；使用者點名要加時，先警告並停下等確認：
 - `.env`、含密碼／token／API key 的設定

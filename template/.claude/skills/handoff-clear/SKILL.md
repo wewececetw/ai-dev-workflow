@@ -13,8 +13,9 @@ description: 任務收尾交接：更新 PROGRESS.md、記下可寫進 docs/less
    - 未解決問題：還沒決定的事、待人確認的事
    - 踩坑與決定：這次遇到的問題、原因、最後怎麼決定
 2. 如果這次有值得留下的設計決定或踩坑，在 `PROGRESS.md` 的「踩坑與決定」記一筆，標註之後可整理進 `docs/lessons/`。
-3. 階段全部完成時，把這些紀錄整理成工程決策紀錄寫進 `docs/lessons/`，並更新 `README.md` 的索引。
-4. 提醒使用者：**每完成 1～2 個任務就執行 `/clear`**。新 session 只讀 `CLAUDE.md`、`CLAUDE.local.md`（若存在）、目前功能的 spec 與 tasks、`PROGRESS.md`，並照三步流程繼續。
+3. 功能驗收過關後，更新 `docs/business-rules.md` 裡對應功能的流程、規則、限制與例外。
+4. 階段全部完成時，把這些紀錄整理成工程決策紀錄寫進 `docs/lessons/`，並更新 `README.md` 的索引。
+5. 提醒使用者：**每完成 1～2 個任務就執行 `/clear`**。新 session 只讀 `CLAUDE.md`、`CLAUDE.local.md`（若存在）、目前功能的 spec 與 tasks、`PROGRESS.md`，並照三步流程繼續。
 
 ## 隱私
 寫進 `PROGRESS.md`、`docs/lessons/`、`README.md` 的內容不得包含真實姓名、公司名、個人聯絡方式或機密值。

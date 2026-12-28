@@ -9,7 +9,7 @@ A guardrail template for AI-assisted development with Claude Code: six layers (L
 一次只做一個小功能、一個小步驟。
 
 1. **動手前先確認目標**：Claude 用白話說明這一步要做到什麼、為什麼需要，使用者確認後才開始。
-2. **寫完測試先用白話列出檢查內容**：Claude 先寫測試並確認紅燈，再用白話列出每個測試在檢查什麼（情境、輸入、預期結果，附具體數字），使用者確認後才開始實作。
+2. **寫完測試先用白話列出檢查內容**：Claude 先寫測試並確認紅燈（記錄現有行為的測試與單純升套件版本除外，見下面「工作情境」），再用白話列出每個測試在檢查什麼（情境、輸入、預期結果，附具體數字），使用者確認後才開始實作。
 3. **做完只看核心那幾行**：Claude 指出決定行為的核心幾行，一次講一個檔案，用白話和具體數字說明為什麼這樣寫，再問一題，請使用者用自己的話講出原因。不要求逐行讀完 diff。
 
 規格與任務清單保持簡短。專案變大、出現反覆發生的問題時，再針對那個問題加規則。
@@ -35,7 +35,7 @@ A guardrail template for AI-assisted development with Claude Code: six layers (L
 | 1 | 動手前 | `PreToolUse` Hook：擋機密檔與危險指令；實作期間用 `.claude/TEST_LOCK` 鎖住測試；維護案模式開啟時限制原始碼的修改範圍 | `.claude/hooks/pre-tool-guard.sh` |
 | 2 | 修改後 | `PostToolUse` Hook：改到原始碼自動執行 `build_cmd`，失敗立刻回饋 | `.claude/hooks/post-edit-build.sh` |
 | 3 | 收工與驗收 | `Stop` Hook：收工前自動執行 `test_cmd`，紅燈不准停（Red 階段等使用者確認測試時除外）；`PostToolUse` 驗收關卡：三關未過不准勾「人已核對」 | `.claude/hooks/stop-test-gate.sh`、`acceptance-gate.sh` |
-| 4 | 流程 | Skills：`tdd-loop`（確認目標 → 紅燈 → 白話列出測試 → 人確認 → 綠燈 → 看核心邏輯）、`review-diff`、`handoff-clear`、`git-commit-hygiene` | `.claude/skills/` |
+| 4 | 流程 | Skills：`tdd-loop`（確認目標 → 紅燈 → 白話列出測試 → 人確認 → 綠燈 → 看核心邏輯）、`review-diff`、`handoff-clear`、`git-commit-hygiene`、`work-scenarios`（工作上常見情境） | `.claude/skills/` |
 | 5 | 審查與上下文 | 唯讀 `spec-reviewer` subagent；精簡 `CLAUDE.md`、`PROGRESS.md`、簡短的 `docs/specs/`、`docs/lessons/`；每 1～2 個任務 `/clear` | `.claude/agents/`、`docs/` |
 
 詳細說明見 [docs/LAYERS.md](docs/LAYERS.md)。
@@ -108,12 +108,26 @@ cd ai-dev-workflow
 3. 筆記範圍以外的原始碼會被擋下。保護路徑要使用者明確同意這次任務，並在筆記加上「同意保護路徑：路徑」，才能修改。
 4. 每個新任務重新寫筆記，先改回「狀態：未確認」。這份筆記只在本機，不進 git。
 
+## 工作情境
+
+新功能以外的常見工作，見 `.claude/skills/work-scenarios/SKILL.md`：
+
+- **商業規則與 PM 開會準備**：用 `docs/business-rules.md` 以白話記錄各功能的流程、規則、限制與例外；開會前可請 Claude 摘要規則並扮演 PM 提問。
+- **修 bug**：先重現，寫會失敗的測試，找根因，最小修改，確認相關功能沒受影響。
+- **舊程式補測試、重構、搬移**：先補記錄現有行為的測試（一開始就是綠燈，是「先紅燈」的例外），再小步修改並保持測試通過。
+- **第三方 API／Webhook**：先讀官方文件，處理簽章驗證、重複通知、逾時與失敗回應；測試用假的外部服務。
+- **套件更新與漏洞**：查已知漏洞、讀 changelog、一次更新一個、跑完整測試。
+- **資料庫變更與上線前**：migration 可退回、說明對既有資料的影響、未經使用者同意不動正式環境。
+- **分支、PR 與 code review**：在功能分支工作，起草 PR 說明，一則一則回應 review；未經使用者同意不 push、不送出。
+
+重構與套件更新的 spec 仍寫至少一條「行為不變」或「測試全部通過」的 AC，驗收關卡照常核對。
+
 ## 一個任務的流程
 
 ```
 簡短 spec / tasks
   → 第 1 步：用白話說明這一步要做到什麼、為什麼 → 使用者確認
-  → Red：先寫測試，確認紅燈（建立 .claude/RED_PHASE）
+  → Red：先寫測試，確認紅燈（建立 .claude/RED_PHASE；記錄現有行為的測試一開始就是綠燈）
   → 第 2 步：用白話列出每個測試在檢查什麼 → 使用者確認
   → Green：鎖住測試（TEST_LOCK），最少實作讓測試變綠
   → （可選）改壞一行，確認測試真的會紅
@@ -144,6 +158,7 @@ ai-dev-workflow/
     ├── CLAUDE.local.md.example
     ├── PROGRESS.md
     ├── docs/
+    │   ├── business-rules.md
     │   ├── specs/_template/{spec.md,tasks.md}
     │   └── lessons/.gitkeep
     └── .claude/
