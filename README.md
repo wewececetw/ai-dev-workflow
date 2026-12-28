@@ -18,6 +18,8 @@ A guardrail template for AI-assisted development with Claude Code: six layers (L
 
 功能驗收的 demo，除了貼出結果，Claude 要把真正的程式開著交給使用者，讓使用者自己操作一次（有畫面就給網址；純後端就給一個使用者能直接執行的指令），再問是否過關。使用者說「跳過」時可以略過親手操作。
 
+寫程式要接近細心的人寫的程式：簡單、好懂、好維護，用能滿足規格的最直接寫法。`spec-reviewer` 把問題分成「一定要修」和「可以先不管」；「可以先不管」記到 `PROGRESS.md`，不自動變成新的 AC。
+
 ### 教學方式
 - 白話繁體中文，技術名詞保留英文。
 - 先解釋為什麼（解決什麼問題），再動手做。
@@ -30,7 +32,7 @@ A guardrail template for AI-assisted development with Claude Code: six layers (L
 | 層 | 邊界 | 做法 | 位置 |
 |----|------|------|------|
 | 0 | 全域安全基準 | `permissions.deny` 擋 `sudo`、`rm -rf`、`git push --force`、`git reset --hard`，禁止讀取 `.env*`、`~/.ssh/**`、`~/.aws/**`、`*.pem`、`*.key` 等；可再搭配 `/sandbox` | `~/.claude/settings.json`、`global/` |
-| 1 | 動手前 | `PreToolUse` Hook：擋機密檔與危險指令；實作期間用 `.claude/TEST_LOCK` 鎖住測試 | `.claude/hooks/pre-tool-guard.sh` |
+| 1 | 動手前 | `PreToolUse` Hook：擋機密檔與危險指令；實作期間用 `.claude/TEST_LOCK` 鎖住測試；維護案模式開啟時限制原始碼的修改範圍 | `.claude/hooks/pre-tool-guard.sh` |
 | 2 | 修改後 | `PostToolUse` Hook：改到原始碼自動執行 `build_cmd`，失敗立刻回饋 | `.claude/hooks/post-edit-build.sh` |
 | 3 | 收工與驗收 | `Stop` Hook：收工前自動執行 `test_cmd`，紅燈不准停（Red 階段等使用者確認測試時除外）；`PostToolUse` 驗收關卡：三關未過不准勾「人已核對」 | `.claude/hooks/stop-test-gate.sh`、`acceptance-gate.sh` |
 | 4 | 流程 | Skills：`tdd-loop`（確認目標 → 紅燈 → 白話列出測試 → 人確認 → 綠燈 → 看核心邏輯）、`review-diff`、`handoff-clear`、`git-commit-hygiene` | `.claude/skills/` |
@@ -51,6 +53,9 @@ Hooks 不寫死任何語言。所有指令與路徑都讀專案裡的 `.claude/w
 | `test_dir` | 測試目錄；測試鎖與測試竄改檢查都以此為準 |
 | `ac_marker_regex` | 測試裡標示 AC 編號的格式 |
 | `skip_regex` | 偵測被 Skip 的測試 |
+| `maintenance_mode` | 維護案模式，`true` 才開啟；沒設定或 `false` 時行為和不加這個欄位一樣 |
+| `maintenance_protected_paths` | 維護案模式的核心路徑清單，使用者同意這次任務前不准改 |
+| `style_cmd` | 維護案模式改完原始碼後執行的格式檢查或 lint（只檢查、不改檔）；沒設定就不檢查 |
 
 內建預設：[`stacks/dotnet`](stacks/dotnet/workflow.json)、[`stacks/laravel`](stacks/laravel/workflow.json)、[`stacks/python`](stacks/python/workflow.json)。
 
@@ -84,7 +89,7 @@ cd ai-dev-workflow
 ```
 
 - 已存在的檔案**不會被覆蓋**，只會列出略過的項目。專案原本就有 `CLAUDE.md` 或 `AGENTS.md` 時，要自己把內容和範本合併，並拿掉與範本衝突的指示。
-- 如果目標是 git repo，會把 `CLAUDE.local.md`、`.claude/TEST_LOCK`、`.claude/RED_PHASE`、`.claude/acceptance-state.json` 加進 `.git/info/exclude`。
+- 如果目標是 git repo，會把 `CLAUDE.local.md`、`.claude/TEST_LOCK`、`.claude/RED_PHASE`、`.claude/acceptance-state.json`、`.claude/maintenance-scope.md` 加進 `.git/info/exclude`。
 - 想先看會建立什麼：加上 `--dry-run`。
 
 ### 3. 依專案調整
@@ -93,6 +98,15 @@ cd ai-dev-workflow
 2. 確認 `.claude/workflow.json` 的指令與路徑符合專案（含前端時見上方說明）。
 3. 需要教練式引導時，把 `CLAUDE.local.md.example` 複製成 `CLAUDE.local.md`。
 4. 要開始一個小功能時，把 `docs/specs/_template/` 複製成 `docs/specs/001-<功能>/`，寫一份簡短規格，並在動手前請使用者確認這一步要做到什麼。
+
+## 維護案模式（預設關閉）
+
+改既有專案時使用。在專案的 `.claude/workflow.json` 加上 `"maintenance_mode": true` 就會開啟；需要保護的核心路徑寫在 `maintenance_protected_paths`，格式檢查指令寫在 `style_cmd`。
+
+1. 改原始碼前，Claude 先讀相關模組，把範圍筆記寫到 `.claude/maintenance-scope.md`：這個功能會經過哪些檔案、原本的商業邏輯寫在哪一層、原本的命名與寫法，以及這次要改的檔案（每個檔案一行「允許：路徑」）。
+2. 使用者確認範圍後，筆記寫上「狀態：已確認」。沒有已確認的筆記時，Hook 會擋下原始碼的修改；測試和 `docs/` 仍可寫。
+3. 筆記範圍以外的原始碼會被擋下。保護路徑要使用者明確同意這次任務，並在筆記加上「同意保護路徑：路徑」，才能修改。
+4. 每個新任務重新寫筆記，先改回「狀態：未確認」。這份筆記只在本機，不進 git。
 
 ## 一個任務的流程
 

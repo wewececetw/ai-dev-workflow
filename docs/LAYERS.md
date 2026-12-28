@@ -19,6 +19,7 @@
   - 修改 `.env`、credentials、secrets、私鑰 → 拒絕
   - `sudo`、指向根目錄或家目錄的 `rm -rf`、`git push --force`、`git reset --hard`、`git clean -f` → 拒絕
   - `.claude/TEST_LOCK` 存在時，修改、還原、暫存測試目錄 → 拒絕
+  - 維護案模式開啟時（`maintenance_mode` 為 `true`）：沒有已確認的範圍筆記 `.claude/maintenance-scope.md`、原始碼不在筆記列出的範圍內、或 `maintenance_protected_paths` 的保護路徑未經使用者同意 → 拒絕。測試和 `docs/` 不受這個限制
 - **測試目錄**：由 `workflow.json` 的 `test_dir` 決定。
 
 ## Layer 2：修改後（PostToolUse build）
@@ -26,6 +27,7 @@
 - **擋什麼**：改完程式卻沒發現編譯或語法錯誤，錯誤一路累積。
 - **做法**：改到 `source_exts` 列出的檔案後，自動執行 `build_cmd`。失敗時 exit 2，錯誤內容回饋給 Claude 立即修正。
 - **略過**：`build_cmd` 為空字串時不執行。
+- **格式檢查**：維護案模式開啟且設定了 `style_cmd` 時，build 通過後再用專案自己的工具檢查格式，沒通過就回饋給 Claude。
 
 ## Layer 3：收工與驗收
 
@@ -57,7 +59,7 @@ Skills 只在需要時載入，不佔用每輪的固定上下文。
 
 ## Layer 5：審查與上下文
 
-- **獨立審查**：`spec-reviewer` subagent 只能讀與執行唯讀指令，不能改檔。它沒有看過開發過程，用乾淨的上下文對照 spec 與 diff。
+- **獨立審查**：`spec-reviewer` subagent 只能讀與執行唯讀指令，不能改檔。它沒有看過開發過程，用乾淨的上下文對照 spec 與 diff。問題分成「一定要修」和「可以先不管」；只有「可以先不管」時仍可通過，這些項目記到 `PROGRESS.md`，不自動變成新的 AC。它也會指出結構太繞、不好讀的地方，但不挑排版等純格式問題。維護案模式開啟時，另外檢查新程式是否照原本的模組分工與寫法，以及任務以外的既有主邏輯有沒有被改到。
 - **精簡上下文**：`CLAUDE.md` 只放硬規則與入口；細節放在 spec、skills 與 lessons。
 - **簡短規格**：一個小功能一個資料夾 `docs/specs/<編號>-<功能>/`，內含簡短的 `spec.md` 與 `tasks.md`，一次只做一個小功能。
 - **交接**：`PROGRESS.md` 記錄目前狀態、下一步、未解決問題與踩坑；每完成 1～2 個任務更新後 `/clear`。
