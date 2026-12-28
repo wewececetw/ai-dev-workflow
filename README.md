@@ -23,7 +23,7 @@ A guardrail template for AI-assisted development with Claude Code: one five-stag
 | 0 | 全域安全基準 | `permissions.deny` 擋 `sudo`、`rm -rf`、`git push --force`、`git reset --hard`，禁讀 `.env*`、`~/.ssh/**`、`~/.aws/**`、`*.pem`、`*.key` 等；可搭 `/sandbox` | `~/.claude/settings.json`、`global/` |
 | 1 | 動手前 | `PreToolUse` Hook：擋機密檔與危險指令；`.claude/TEST_LOCK` 鎖測試；維護案模式限制原始碼修改範圍與保護路徑 | `.claude/hooks/pre-tool-guard.sh` |
 | 2 | 修改後 | `PostToolUse` Hook：改到原始碼自動執行 `build_cmd`；維護案模式有設 `style_cmd` 時接著檢查格式 | `.claude/hooks/post-edit-build.sh` |
-| 3 | 收工與驗收 | `Stop` Hook：收工前跑 `test_cmd`，紅燈不准停（`.claude/RED_PHASE` 等人確認測試時除外）；`PostToolUse` 驗收關卡：三關未過不准勾「人已核對」 | `.claude/hooks/stop-test-gate.sh`、`acceptance-gate.sh` |
+| 3 | 收工與驗收 | `Stop` Hook：收工前跑 `test_cmd`，紅燈不准停（`.claude/RED_PHASE` 等人確認測試時除外）；`PostToolUse` 與 `SubagentStop` 驗收關卡：三關未過不准勾「人已核對」；`spec-reviewer` 結束時記錄它的驗收結論 | `.claude/hooks/stop-test-gate.sh`、`acceptance-gate.sh` |
 | 4 | 流程 | Skills：`tdd-loop`（五階段主流程）、`review-diff`、`handoff-clear`、`git-commit-hygiene`、`work-scenarios`（各情境在對應階段要多做或改做的事） | `.claude/skills/` |
 | 5 | 審查與上下文 | 唯讀 `spec-reviewer`（正確性、可讀性、資安、維護案邊界）、簡短 `docs/specs/`、`docs/business-rules.md`、`PROGRESS.md`、`docs/lessons/` | `.claude/agents/`、`docs/` |
 
@@ -38,7 +38,7 @@ Hooks 不寫死語言，所有指令與路徑都讀專案的 `.claude/workflow.j
 | `build_cmd` | 第 2 層自動執行的 build／語法檢查指令；空字串表示不執行 |
 | `test_cmd` | 第 3 層收工與驗收時執行的測試指令 |
 | `source_exts` | 哪些副檔名的修改會觸發自動 build |
-| `source_dirs` | 納入驗收指紋的程式目錄 |
+| `source_dirs` | 納入驗收指紋的程式目錄；其中執行時產生的 SQLite 資料庫與 Python 快取不算 |
 | `test_dir` | 測試目錄；測試鎖與測試竄改檢查都以此為準 |
 | `ac_marker_regex` | 測試裡標示 AC 編號的格式 |
 | `skip_regex` | 偵測被 Skip 的測試 |

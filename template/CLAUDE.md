@@ -52,7 +52,7 @@
 ## 自動關卡（.claude/settings.json）
 - 第 1 層 PreToolUse：擋機密檔與危險指令；有 `.claude/TEST_LOCK` 時鎖住測試目錄；維護案模式開啟時擋未確認或超出範圍／保護路徑的原始碼修改。
 - 第 2 層 PostToolUse：改到原始碼自動執行 `build_cmd`；維護案模式有設 `style_cmd` 時接著檢查格式。
-- 第 3 層 PostToolUse：驗收三關未過就勾「人已核對」，會自動取消勾選並列出缺什麼。
+- 第 3 層 PostToolUse 與 SubagentStop：`spec-reviewer` 結束時記錄它的驗收結論；驗收三關未過就勾「人已核對」，會自動取消勾選並列出缺什麼。
 - 第 3 層 Stop：收工前自動執行 `test_cmd`，紅燈不准停（Red 階段 `.claude/RED_PHASE` 存在且無測試鎖時除外）。
 
 ## 入口

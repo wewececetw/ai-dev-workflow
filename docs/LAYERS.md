@@ -37,13 +37,13 @@
 - 例外：第 2 階段寫完紅燈測試、正在等使用者確認測試清單時（`.claude/RED_PHASE` 存在且沒有 `.claude/TEST_LOCK`），紅燈是預期的，不擋收工。
 - `stop_hook_active` 為 true 時放行，避免無限循環。
 
-### 驗收關卡（PostToolUse）
+### 驗收關卡（PostToolUse、SubagentStop）
 第 5 階段勾選 spec 的「人已核對」前，三關都要通過：
 1. 測試全部通過，且 spec 每條 AC 都有對應測試，沒有被 Skip 的測試。
-2. `spec-reviewer` 對目前內容實測並回報「驗收結果：通過」。
+2. `spec-reviewer` 對目前內容實測並回報「驗收結果：通過」。關卡在 `spec-reviewer` 結束時（`SubagentStop`）記錄結論，背景執行也一樣；前景結束或用 `SubagentHandback` 交報告時，也從 `PostToolUse` 記錄。只認 `spec-reviewer` 的結論。
 3. 使用者親手操作過 demo 並選「過關」（使用者說「跳過」時可略過親手操作）。
 
-條件不足時自動取消勾選並 exit 2。驗收紀錄綁定程式、測試與 spec 的內容指紋，之後任何改動都要重新驗收。
+條件不足時自動取消勾選並 exit 2。驗收紀錄綁定程式、測試與 spec 的內容指紋，之後任何改動都要重新驗收。執行時產生的 SQLite 資料庫與 Python 快取不算在指紋內，開網頁或跑測試不會讓驗收失效。
 
 ## Layer 4：流程（Skills）
 
