@@ -1,6 +1,6 @@
 ---
 name: git-commit-hygiene
-description: commit 前的檢查：依功能拆分、掃描機密與個資、撰寫說明原因的 commit 訊息、不擅自 push、不 force push、不隨意 amend。準備 git add 或 git commit 時使用。
+description: 第 5 階段 commit 前檢查：依功能拆分、掃描機密與個資、撰寫說明原因的 commit 訊息、不擅自 push、不 force push、不隨意 amend。準備 git add 或 git commit 時使用。
 ---
 
 # Commit 檢查
@@ -11,7 +11,7 @@ description: commit 前的檢查：依功能拆分、掃描機密與個資、撰
 - 測試鎖 `.claude/TEST_LOCK` 還在時不能 commit；先經使用者確認，用單獨一個指令移除。
 
 ## 分支與 PR
-- 在功能分支上工作，照團隊既有慣例。細節見 `work-scenarios`。
+- 團隊／公司開發時在功能分支上工作，照團隊既有慣例；個人專案可維持在目前分支 commit。細節見 `work-scenarios`。
 - 沒有使用者明確同意，不 push，也不送出 PR 或回覆 review 留言。
 
 ## 機密與隱私
