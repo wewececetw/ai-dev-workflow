@@ -143,7 +143,7 @@ if [[ "${MODE}" == "project" ]]; then
   if [[ -d "${PROJECT}/.git" && "${DRY_RUN}" != 1 ]]; then
     ex="${PROJECT}/.git/info/exclude"
     mkdir -p "${PROJECT}/.git/info"
-    for pat in "CLAUDE.local.md" ".claude/TEST_LOCK" ".claude/RED_PHASE" ".claude/acceptance-state.json" ".claude/maintenance-scope.md"; do
+    for pat in "CLAUDE.local.md" ".claude/TEST_LOCK" ".claude/RED_PHASE" ".claude/acceptance-state.json" ".claude/maintenance-scope.md" ".claude/review-state.json"; do
       if [[ ! -f "${ex}" ]] || ! grep -qxF "${pat}" "${ex}"; then
         echo "${pat}" >> "${ex}"
         echo "已加入 .git/info/exclude：${pat}"

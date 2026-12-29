@@ -5,8 +5,15 @@
   "source_exts": [".php", "composer.json", "composer.lock"],
   "source_dirs": ["app", "routes", "database", "config"],
   "test_dir": "tests",
-  "fingerprint_files": ["composer.json", "composer.lock", "phpunit.xml", "phpunit.xml.dist"],
+  "fingerprint_files": ["composer.json", "composer.lock", "phpunit.xml", "phpunit.xml.dist", "bootstrap/app.php"],
   "ac_marker_regex": "(?:@group|#\\[Group\\()\\s*['\\\"]?(AC-\\d+)\\b",
   "skip_regex": "markTestSkipped|\\bSkip\\s*=|->skip\\s*\\(",
+  "review_gate": {
+    "enabled": true,
+    "max_lines": 100,
+    "high_risk_paths": ["database/migrations/*", "app/Http/Middleware/*", "app/Policies/*", "app/Jobs/*", "deploy/*", "Dockerfile*", "*compose*.y*ml", ".github/workflows/*"],
+    "high_risk_keywords": ["hash_equals", "DB::transaction", "lockForUpdate", "->delete\\(", "truncate\\(", "DB::raw|whereRaw|selectRaw", "shell_exec|passthru"],
+    "exclude": ["*.lock", "package-lock.json", "pnpm-lock.yaml", "*.md"]
+  },
   "ignore_dirs": ["vendor", "node_modules", ".git"]
 }

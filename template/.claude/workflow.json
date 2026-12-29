@@ -8,5 +8,12 @@
   "fingerprint_files": ["*.sln", "*.slnx", "*.props", "*.targets", "global.json", "*compose*.y*ml", "Dockerfile*"],
   "ac_marker_regex": "Trait\\(\\s*\"AC\"\\s*,\\s*\"(AC-\\d+)\"",
   "skip_regex": "\\bSkip\\s*=",
+  "review_gate": {
+    "enabled": true,
+    "max_lines": 100,
+    "high_risk_paths": ["*Migrations/*", "*Auth*/*", "*Middleware/*", "deploy/*", "Dockerfile*", "*compose*.y*ml", ".github/workflows/*"],
+    "high_risk_keywords": ["BeginTransaction", "ExecuteDelete|ExecuteUpdate", "FromSqlRaw|ExecuteSqlRaw", "\\[Authorize|\\[AllowAnonymous", "Process\\.Start"],
+    "exclude": ["*.lock", "package-lock.json", "pnpm-lock.yaml", "*.md"]
+  },
   "ignore_dirs": ["bin", "obj", "TestResults", "node_modules", ".git"]
 }

@@ -16,6 +16,13 @@ DEFAULTS = {
     "ac_marker_regex": r"\b(AC-\d+)\b",
     "skip_regex": r"\bSkip\s*=|@pytest\.mark\.skip|markTestSkipped|\.(skip|todo)\s*\(",
     "ignore_dirs": ["bin", "obj", "vendor", "node_modules", "__pycache__", ".pytest_cache", "TestResults", ".git"],
+    "review_gate": {
+        "enabled": True,
+        "max_lines": 100,
+        "high_risk_paths": ["*migrations/*", "*Migrations/*", "deploy/*", "Dockerfile*", "*compose*.y*ml", ".github/workflows/*"],
+        "high_risk_keywords": [],
+        "exclude": ["*.lock", "package-lock.json", "pnpm-lock.yaml", "*.md"],
+    },
 }
 
 

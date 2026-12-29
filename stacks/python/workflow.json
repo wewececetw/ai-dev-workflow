@@ -22,6 +22,13 @@
   ],
   "ac_marker_regex": "pytest\\.mark\\.(AC[-_]\\d+)\\b",
   "skip_regex": "@pytest\\.mark\\.skip|pytest\\.skip\\s*\\(",
+  "review_gate": {
+    "enabled": true,
+    "max_lines": 100,
+    "high_risk_paths": ["*migrations/*", "*alembic/*", "*auth*", "deploy/*", "Dockerfile*", "*compose*.y*ml", ".github/workflows/*"],
+    "high_risk_keywords": ["subprocess", "os\\.system", "compare_digest", "DELETE FROM|DROP TABLE", "\\.delete\\("],
+    "exclude": ["*.lock", "package-lock.json", "pnpm-lock.yaml", "*.md"]
+  },
   "ignore_dirs": [
     "__pycache__",
     ".pytest_cache",

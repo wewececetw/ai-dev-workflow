@@ -7,7 +7,7 @@ description: 第 5 階段 commit 前檢查：依功能拆分、掃描機密與�
 
 ## 原則
 - 一個 commit 只做一件事，依功能拆分；不把無關的修改混在一起。
-- commit 前用 `review-diff` 指出核心邏輯那幾行給人看，不必逐行讀完 diff；人同意後才 commit。
+- commit 前用 `review-diff` 呈現審查卡，不必逐行讀完 diff；使用者打出「看過：…」並同意後才 commit。沒有紀錄時審查關卡會擋下。
 - 測試鎖 `.claude/TEST_LOCK` 還在時不能 commit；先經使用者確認，用單獨一個指令移除。
 
 ## 分支與 PR
@@ -24,6 +24,7 @@ description: 第 5 階段 commit 前檢查：依功能拆分、掃描機密與�
 ## Commit 訊息
 - 寫「為什麼」，不是流水帳列檔名；通常 1～2 句。
 - 使用專案慣用語言；本範本預設繁體中文，技術詞保留英文。
+- 有原始碼改動時，在訊息最後空一行，附上使用者的「看過：…」原文，不要改寫。原文可用 `python3 .claude/hooks/review_gate.py --report` 查。
 - 不加 `Co-Authored-By`。
 - 用 HEREDOC 傳訊息，避免引號問題。
 
@@ -36,5 +37,5 @@ description: 第 5 階段 commit 前檢查：依功能拆分、掃描機密與�
 ## Commit 前清單
 1. `git status`、`git diff`、近期 `git log`
 2. 本輪只 stage 這個任務相關的檔案
-3. 掃過檔名與 diff：沒有機密、沒有垃圾檔
+3. 掃過檔名與 diff：沒有機密、沒有垃圾檔；「看過：…」原文若含機密或個資，先停下來問使用者
 4. commit 後用 `git log -1 --format=%B` 確認訊息，再用 `git status` 確認工作區狀態
