@@ -92,7 +92,7 @@ if tool == "Bash":
         deny("已擋下：目前處於測試鎖定（.claude/TEST_LOCK 存在），不准透過指令修改、還原、暫存或刪除 %s/ 底下的測試檔。"
              "請停下來說明原因，由使用者決定是否解除鎖定。" % test_dir)
     if lock_on and re.search(r"\bgit\s+commit\b", cmd):
-        deny("已擋下：測試鎖仍存在。commit 前請先用單獨一個指令移除 .claude/TEST_LOCK（經使用者確認後）。")
+        deny("已擋下：測試鎖仍存在。commit 前請先用單獨一個指令移除 .claude/TEST_LOCK（審查說明記錄後，或經使用者確認後）。")
 
 # ---- 維護案模式（maintenance_mode 為 true 才啟用；沒設定或 false 時完全不影響）----
 # 範圍筆記 .claude/maintenance-scope.md 由 Claude 撰寫、使用者確認。

@@ -114,7 +114,7 @@ class ReviewGateTest(unittest.TestCase):
     def test_high_risk_path(self):
         self.change("database/migrations/add_col.php", "<?php\n")
         self.assertIn("高風險", self.run_gate(arg="--report"))
-        self.assertBlocked("看過：" + NOTE)
+        self.assertRecorded("看過：" + NOTE)
         self.assertRecorded("看過：%s。答案：舊資料會保留，新欄位是空的" % NOTE)
 
     def test_high_risk_keyword_only_in_changed_lines(self):
@@ -128,8 +128,7 @@ class ReviewGateTest(unittest.TestCase):
     def test_upgrade_to_high(self):
         self.change()
         self.run_gate(arg="--high")
-        self.assertBlocked("看過：" + NOTE)
-        self.assertRecorded("看過：%s。答案：會回傳 422 而且不存" % NOTE)
+        self.assertIn("｜高風險", self.run_gate(arg="--report"))
 
     def test_too_large(self):
         self.change(text="".join("$v%d = 1;\n" % i for i in range(120)))
@@ -179,7 +178,7 @@ class ReviewGateTest(unittest.TestCase):
     def test_gate_calls(self):
         self.assertEqual(self.tool("Bash", command="echo '{}' | python3 .claude/hooks/review_gate.py"), "deny")
         self.assertEqual(self.tool("Bash", command=".claude/hooks/review-gate.sh < in.json"), "deny")
-        for arg in ("--report", "--high", "--reset"):
+        for arg in ("--report", "--high"):
             self.assertEqual(self.tool("Bash", command="python3 .claude/hooks/review_gate.py " + arg), "allow")
         self.assertEqual(self.tool("Bash", command="cat .claude/hooks/review_gate.py"), "allow")
 
@@ -187,12 +186,24 @@ class ReviewGateTest(unittest.TestCase):
         self.assertEqual(self.tool("mcp__ccd_turn__wrap_up", actions=[{"label": "看過：" + NOTE}]), "deny")
         self.assertEqual(self.tool("mcp__ccd_turn__wrap_up", actions=[{"label": "可以，開始實作"}, {"action": "commit"}]), "allow")
 
-    def test_reset(self):
+    def test_loose_format(self):
         self.change()
+        self.assertRecorded("看過前後端會讀取不到因為根本沒有查NVME溫度")
+        self.assertRecorded("看過 新增nvme溫度欄位前後端都改 為了查當機是不是硬碟過熱 答案整筆會存不進去")
+        self.assertRecorded("看過:新增溫度欄位 所以能查硬碟過熱")
+        self.assertBlocked("看過 ")
+        self.assertBlocked("看過：")
+
+    def test_follow_up(self):
+        self.change()
+        self.assertEqual(self.prompt("懂了 少了nullable整筆存不進去"), {})
         self.assertRecorded("看過：" + NOTE)
-        self.assertIn(NOTE, self.run_gate(arg="--report"))
-        self.run_gate(arg="--reset")
+        self.assertBlocked("懂了")
+        self.assertRecorded("懂了 少了nullable整筆存不進去")
+        both = NOTE + "\n懂了：少了nullable整筆存不進去"
+        self.assertIn(both, self.run_gate(arg="--report"))
         self.assertEqual(self.commit(), "deny")
+        self.assertEqual(self.commit(both), "allow")
 
     def test_repo_without_commits(self):
         shutil.rmtree(os.path.join(self.root, ".git"))

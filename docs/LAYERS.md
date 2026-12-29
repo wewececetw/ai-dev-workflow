@@ -46,12 +46,12 @@
 條件不足時自動取消勾選並 exit 2。驗收紀錄綁定程式、測試與 spec 的內容指紋，之後任何改動都要重新驗收。執行時產生的 SQLite 資料庫與 Python 快取不算在指紋內，開網頁或跑測試不會讓驗收失效。
 
 ### 審查關卡（UserPromptSubmit、PreToolUse）
-第 4 階段結束、commit 原始碼改動前，使用者要自己打「看過：<改了什麼>，因為<為什麼>」。
-- 高風險改動（`high_risk_paths`、`high_risk_keywords`）要在同一則訊息加「答案：…」。
+第 4 階段結束、commit 原始碼改動前，使用者要自己打「看過 <改了什麼> 因為<為什麼>」。「看過」後面可以接空白或冒號。hook 只檢查格式，Claude 不判對錯。
+- 高風險改動（`high_risk_paths`、`high_risk_keywords`）多一題，答案寫在同一則訊息。答錯時 Claude 講一次答案，使用者回「懂了 …」就過，這句會接在說明後面。
 - 原始碼超過 `max_lines`（預設 100 行）要先拆，拆不開要註明「不拆」。測試、文件、lock 檔不算。
 - 只有文件或測試的改動免審。
 - 紀錄存在 `.claude/review-state.json`，綁定改動內容；之後再改原始碼就要重寫。
-- commit 訊息要附上這段原文。
+- 說明記錄後就 commit，commit 訊息要附上這段原文。
 - 照抄 Claude 的回覆、貼上的內容、做成按鈕的說明都不算。
 - 預設開啟；`review_gate.enabled` 設 `false` 可關閉。
 

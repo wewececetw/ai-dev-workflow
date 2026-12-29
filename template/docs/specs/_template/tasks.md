@@ -7,7 +7,7 @@
 - [ ] **2. 確認測試**：新功能與修 bug 先寫紅燈測試（重構／舊程式補測試與單純升套件版本先確認既有測試通過），用白話列出每個測試在檢查什麼，人確認後才實作
 - [ ] **3. 實作**：建立 `.claude/TEST_LOCK` 鎖住測試，只改範圍內的檔案，用簡單直接的寫法讓測試通過；有改到畫面時用瀏覽器預覽檢查
 - [ ] **4. 審查**：用 `review-diff` 只看核心邏輯那幾行，使用者自己打「看過：…」；需要獨立審查時派 `spec-reviewer`（問題分「一定要修」與「可以先不管」）
-- [ ] **5. 驗收交付**：需要時跑功能驗收（測試 → `spec-reviewer` → 使用者親手操作 demo → 過關）→ 更新 `docs/business-rules.md` → 移除 `.claude/TEST_LOCK` → 人同意後 commit（附上「看過：…」原文）→ 更新 `PROGRESS.md`（每 1～2 個任務 `/clear`）
+- [ ] **5. 驗收交付**：需要時跑功能驗收（測試 → `spec-reviewer` → 使用者親手操作 demo → 過關）→ 更新 `docs/business-rules.md` → 移除 `.claude/TEST_LOCK` → commit（附上審查說明原文）→ 更新 `PROGRESS.md`（每 1～2 個任務 `/clear`）
 
 ## 任務
 | # | 任務 | 對應 AC | 狀態 |

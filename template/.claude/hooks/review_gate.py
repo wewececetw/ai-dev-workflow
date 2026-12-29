@@ -5,7 +5,7 @@
 - PreToolUse：沒有對應目前內容的紀錄就擋 git commit；保護紀錄檔與關卡本身。
 - --report：列出這次的原始碼改動、行數與風險。
 - --high：把這次改動升級成高風險。
-- --reset：清掉已記錄的說明。
+- 使用者回「懂了 …」時，把這句接在已記錄的說明後面。
 設定讀 .claude/workflow.json 的 review_gate。
 """
 import datetime
@@ -20,13 +20,14 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from workflow_common import DEFAULTS, is_ignored, load_workflow, matches_any, project_root  # noqa: E402
 
-NOTE = re.compile(r"^看過\s*[：:]\s*(.*)$", re.S)
-REASON = re.compile(r"因為|為了|避免|防止|所以|以免")
-ANSWER = re.compile(r"答案\s*[：:]\s*(.*)", re.S)
+NOTE = re.compile(r"^看過(?!了)\s*[：:，,、]?\s*(.*)$", re.S)
+FOLLOW = re.compile(r"^懂了\s*[：:，,。、]?\s*(.*)$", re.S)
+REASON = re.compile(r"因為|因爲|爲了|为了|為了|避免|防止|所以|以免|免得|才能|好讓")
+ANSWER = re.compile(r"答案\s*[：:]?\s*(.*)", re.S)
 COMMIT = re.compile(r"\bgit\b[^|;&\n]*\bcommit\b")
 RUNTIME_FILES = ["*.sqlite", "*.sqlite-*", "*.sqlite3", "*.sqlite3-*", "*.db", "*.db-journal", "*.db-wal", "*.db-shm", "*.pyc", ".DS_Store"]
 PROTECTED = [".claude/review-state.json", ".claude/hooks/review_gate.py", ".claude/hooks/review-gate.sh", ".claude/settings.json"]
-ALLOWED_CALL = re.compile(r"^(?:cd\s+[^;&|<>$]+\s*&&\s*)?python3\s+(?:-B\s+)?(?:\./)?\.claude/hooks/review_gate\.py\s+--(report|high|reset)$")
+ALLOWED_CALL = re.compile(r"^(?:cd\s+[^;&|<>$]+\s*&&\s*)?python3\s+(?:-B\s+)?(?:\./)?\.claude/hooks/review_gate\.py\s+--(report|high)$")
 READ_ONLY = re.compile(r"^(cat|head|tail|grep|wc|ls|diff|git\s+(diff|show|log|status|add))\s[^<>|;&\x60$]*$")
 WRITE_CMD = re.compile(r"(^|[\s;&|(])(rm|mv|cp|touch|truncate|tee|ln|dd|install|patch|python3?|perl|ruby|node)\s"
                        r"|\bsed\b[^|;&]*\s-i|\bgit\s+(checkout|restore|rm|mv)\b")
@@ -192,8 +193,6 @@ def check_note(note, s, transcript):
     if not REASON.search(note):
         return "請補上原因，用「因為」「為了」「避免」「防止」「所以」其中一個詞。"
     answer = ANSWER.search(note)
-    if s["high"] and (not answer or len(squash(answer.group(1))) < 6):
-        return "這輪是高風險改動，請在後面加上「答案：」回答審查卡上的問題。"
     if s["lines"] > gate["max_lines"] and "不拆" not in note:
         return "原始碼改了 %d 行，超過上限 %d 行。請先拆小；拆不開就在說明裡註明「不拆」和原因。" % (s["lines"], gate["max_lines"])
     said = recent_claude_text(transcript)
@@ -220,10 +219,12 @@ def deny(reason):
 
 def on_prompt(data):
     prompt = (data.get("prompt") or "").strip()
-    if "<pasted_content" in prompt and re.search(r"^\s*看過\s*[：:]", prompt, re.M):
+    if "<pasted_content" in prompt and re.search(r"^\s*(看過(?!了)|懂了)", prompt, re.M):
         block("審查說明請自己打，不要貼上。")
-    if prompt == "看過":
-        block("請寫出說明：看過：<改了什麼>，因為<為什麼>")
+    f = FOLLOW.match(prompt)
+    if f:
+        follow_up(f.group(1).strip())
+        return
     m = NOTE.match(prompt)
     if not m:
         return
@@ -241,6 +242,20 @@ def on_prompt(data):
     save_state(state)
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext":
         "審查關卡已記錄使用者的說明。commit 時把這段原文放進 commit 訊息：\n看過：" + note}}, ensure_ascii=False))
+
+
+def follow_up(text):
+    """答錯後使用者回「懂了 …」，接在已記錄的說明後面。"""
+    s = summary()
+    if not s["rows"] or not reviewed(s):
+        return
+    if len(squash(text)) < 4:
+        block("請在「懂了」後面用一句話寫出你的理解。")
+    state = s["state"]
+    state["note"] = state["note"].split("\n懂了：")[0] + "\n懂了：" + text
+    save_state(state)
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext":
+        "審查關卡已記錄。現在直接 commit，訊息最後附上這段原文：\n看過：" + state["note"]}}, ensure_ascii=False))
 
 
 def check_commit(cmd):
@@ -285,7 +300,7 @@ def on_tool(data):
     if "review-state.json" in cmd:
         deny("審查紀錄只能由關卡寫入。要看紀錄請執行 python3 .claude/hooks/review_gate.py --report")
     if re.search(r"review[_-]gate\.(py|sh)", cmd) and not READ_ONLY.match(cmd):
-        deny("審查關卡只能單獨執行 python3 .claude/hooks/review_gate.py --report、--high 或 --reset。")
+        deny("審查關卡只能單獨執行 python3 .claude/hooks/review_gate.py --report 或 --high。")
     if ".claude/settings.json" in cmd and (">" in re.sub(r"\d?>&\s*\d|2>>?\s*\S+", "", cmd) or WRITE_CMD.search(cmd)):
         deny(".claude/settings.json 屬於審查關卡，只能由使用者本人修改。")
     if COMMIT.search(cmd):
@@ -304,7 +319,7 @@ def main():
             data = json.load(sys.stdin)
         except Exception:
             return
-    root = project_root(data)
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) if arg else project_root(data)
     cfg = load_workflow(root)
     gate = dict(DEFAULTS["review_gate"], **(cfg.get("review_gate") or {}))
     STATE = os.path.join(root, ".claude", "review-state.json")
@@ -318,12 +333,8 @@ def main():
     elif arg == "--high":
         save_state({"high": summary()["fp"]})
         print("已把這次改動升級成高風險。")
-    elif arg == "--reset":
-        high = load_state().get("high")
-        save_state({"high": high} if high else {})
-        print("已清除審查說明。")
     elif arg:
-        sys.exit("用法：review_gate.py --report | --high | --reset")
+        sys.exit("用法：review_gate.py --report | --high")
     elif data.get("hook_event_name") == "UserPromptSubmit":
         on_prompt(data)
     else:

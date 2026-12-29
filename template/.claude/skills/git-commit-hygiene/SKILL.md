@@ -7,8 +7,8 @@ description: 第 5 階段 commit 前檢查：依功能拆分、掃描機密與�
 
 ## 原則
 - 一個 commit 只做一件事，依功能拆分；不把無關的修改混在一起。
-- commit 前用 `review-diff` 呈現審查卡，不必逐行讀完 diff；使用者打出「看過：…」並同意後才 commit。沒有紀錄時審查關卡會擋下。
-- 測試鎖 `.claude/TEST_LOCK` 還在時不能 commit；先經使用者確認，用單獨一個指令移除。
+- commit 前用 `review-diff` 呈現審查卡，不必逐行讀完 diff；審查說明記錄後就 commit，不用再問。沒有紀錄時審查關卡會擋下。免審的改動仍要人同意後才 commit。
+- 測試鎖 `.claude/TEST_LOCK` 還在時不能 commit；審查說明記錄後，用單獨一個指令移除。
 
 ## 分支與 PR
 - 團隊／公司開發時在功能分支上工作，照團隊既有慣例；個人專案可維持在目前分支 commit。細節見 `work-scenarios`。
